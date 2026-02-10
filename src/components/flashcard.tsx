@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { BrainCircuit, FlipVertical, Loader2 } from 'lucide-react';
 import { enrichCardAction } from '@/app/actions';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+
 
 interface FlashcardComponentProps {
   card: Flashcard;
@@ -23,6 +25,7 @@ export default function FlashcardComponent({ card, onEnhance }: FlashcardCompone
 
   const handleEnhanceClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (isEnhancing) return;
     setIsEnhancing(true);
     try {
       const result = await enrichCardAction({ term: card.term, definition: card.definition });
@@ -35,6 +38,8 @@ export default function FlashcardComponent({ card, onEnhance }: FlashcardCompone
           title: 'Card Enhanced!',
           description: 'The content has been updated with AI.',
         });
+      } else {
+         throw new Error('No enhancement data returned.');
       }
     } catch (error) {
       toast({
@@ -50,7 +55,8 @@ export default function FlashcardComponent({ card, onEnhance }: FlashcardCompone
   const Face = ({ children, isFront }: { children: React.ReactNode; isFront: boolean }) => (
     <div
       className={cn(
-        'absolute inset-0 flex h-full w-full flex-col rounded-xl border bg-gradient-to-br from-card to-secondary/20 text-card-foreground shadow-lg backface-hidden',
+        'absolute inset-0 flex h-full w-full flex-col rounded-3xl border border-primary/20 bg-gradient-to-br from-card to-primary/10 text-card-foreground shadow-2xl shadow-primary/20 backface-hidden'
+        ,
         !isFront && 'rotate-y-180'
       )}
     >
@@ -59,9 +65,9 @@ export default function FlashcardComponent({ card, onEnhance }: FlashcardCompone
   );
 
   return (
-    <div className="perspective w-full h-96">
+    <div className="perspective h-[28rem] w-full">
       <div
-        className={cn('relative h-full w-full preserve-3d transition-transform duration-700', isFlipped && 'rotate-y-180')}
+        className={cn('relative h-full w-full preserve-3d transition-transform duration-700 ease-in-out', isFlipped && 'rotate-y-180')}
         onClick={handleFlip}
         role="button"
         tabIndex={0}
@@ -69,15 +75,17 @@ export default function FlashcardComponent({ card, onEnhance }: FlashcardCompone
       >
         {/* Front Face */}
         <Face isFront>
-          <div className="w-full h-full flex flex-col items-center justify-center text-center overflow-y-auto p-8">
+          <div className="flex h-full w-full flex-col items-center justify-center overflow-hidden p-10 text-center">
             {card.imageUrl && (
-              <div className="relative h-32 w-full mb-4 shrink-0">
+              <div className="relative mb-6 h-48 w-full shrink-0">
                   <Image src={card.imageUrl} alt={card.term} fill className="object-contain" />
                 </div>
             )}
-            <h2 className="text-2xl md:text-3xl font-bold break-words">{card.term}</h2>
+            <div className="min-h-0 flex-grow overflow-y-auto">
+              <h2 className="break-words text-4xl font-bold">{card.term}</h2>
+            </div>
           </div>
-          <div className="absolute bottom-4 inset-x-0 flex items-center justify-center gap-2">
+          <div className="pointer-events-none absolute inset-x-0 bottom-4 flex items-center justify-center gap-2">
              <FlipVertical className="h-4 w-4 text-muted-foreground/70" />
              <span className="text-xs text-muted-foreground/70">Click to flip</span>
           </div>
@@ -85,24 +93,35 @@ export default function FlashcardComponent({ card, onEnhance }: FlashcardCompone
 
         {/* Back Face */}
         <Face isFront={false}>
-          <div className="w-full h-full flex flex-col items-center justify-center text-center overflow-y-auto p-8">
-            <p className="text-lg md:text-xl break-words">{card.definition}</p>
+          <div className="absolute right-4 top-4 z-10">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleEnhanceClick}
+                    disabled={isEnhancing}
+                  >
+                    {isEnhancing ? (
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                    ) : (
+                      <BrainCircuit className="h-5 w-5" />
+                    )}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Enhance with AI</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleEnhanceClick}
-            disabled={isEnhancing}
-            className="absolute bottom-4 left-4"
-          >
-            {isEnhancing ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <BrainCircuit className="mr-2 h-4 w-4" />
-            )}
-            Enhance with AI
-          </Button>
-           <div className="absolute bottom-4 inset-x-0 flex items-center justify-center gap-2">
+          <div className="flex h-full w-full flex-col items-center justify-center overflow-hidden p-10 text-center">
+            <div className="min-h-0 flex-grow overflow-y-auto">
+              <p className="whitespace-pre-wrap break-words text-2xl">{card.definition}</p>
+            </div>
+          </div>
+           <div className="pointer-events-none absolute inset-x-0 bottom-4 flex items-center justify-center gap-2">
              <FlipVertical className="h-4 w-4 text-muted-foreground/70" />
              <span className="text-xs text-muted-foreground/70">Click to flip</span>
           </div>
