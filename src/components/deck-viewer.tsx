@@ -40,20 +40,18 @@ export default function DeckViewer({ deckId }: { deckId: string }) {
   }
   
   const handleEnhancement = (cardId: string, enhancedData: Partial<Flashcard>) => {
-    setDeck(prevDeck => {
-        if (!prevDeck) return null;
+    if (!deck) return;
 
-        const updatedCards = prevDeck.cards.map(card => {
-            if (card.id === cardId) {
-                return { ...card, ...enhancedData };
-            }
-            return card;
-        });
-
-        const updatedDeck = { ...prevDeck, cards: updatedCards };
-        saveDeck(updatedDeck); // Persist changes
-        return updatedDeck;
+    const updatedCards = deck.cards.map(card => {
+        if (card.id === cardId) {
+            return { ...card, ...enhancedData };
+        }
+        return card;
     });
+
+    const updatedDeck = { ...deck, cards: updatedCards };
+    saveDeck(updatedDeck); // Persist changes
+    setDeck(updatedDeck); // Update local state
   };
 
   const goToNextCard = () => {
