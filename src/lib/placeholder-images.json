@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-image",
+      "description": "Abstract learning concept with vibrant colors",
+      "imageUrl": "https://images.unsplash.com/photo-1682884397223-e071beb4bd91?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMGxlYXJuaW5nfGVufDB8fHx8MTc3MDc0OTE4Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract learning"
+    }
+  ]
 }
