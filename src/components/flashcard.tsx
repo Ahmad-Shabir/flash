@@ -27,9 +27,9 @@ export default function FlashcardComponent({ card, onEnhance }: FlashcardCompone
     try {
       const result = await enrichCardAction({ term: card.term, definition: card.definition });
       if (result) {
-        onEnhance(card.id, { 
-          definition: result.enhancedDefinition, 
-          imageUrl: result.imageUrl 
+        onEnhance(card.id, {
+          definition: result.enhancedDefinition,
+          imageUrl: result.imageUrl
         });
         toast({
           title: 'Card Enhanced!',
@@ -50,7 +50,7 @@ export default function FlashcardComponent({ card, onEnhance }: FlashcardCompone
   const Face = ({ children, isFront }: { children: React.ReactNode; isFront: boolean }) => (
     <div
       className={cn(
-        'absolute inset-0 flex h-full w-full flex-col items-center justify-center rounded-lg border bg-card p-6 text-card-foreground shadow-sm backface-hidden',
+        'absolute inset-0 flex h-full w-full flex-col rounded-xl border bg-gradient-to-br from-card to-secondary/20 text-card-foreground shadow-lg backface-hidden',
         !isFront && 'rotate-y-180'
       )}
     >
@@ -59,9 +59,9 @@ export default function FlashcardComponent({ card, onEnhance }: FlashcardCompone
   );
 
   return (
-    <div className="perspective w-full h-80">
+    <div className="perspective w-full h-96">
       <div
-        className={cn('relative h-full w-full preserve-3d transition-transform duration-500', isFlipped && 'rotate-y-180')}
+        className={cn('relative h-full w-full preserve-3d transition-transform duration-700', isFlipped && 'rotate-y-180')}
         onClick={handleFlip}
         role="button"
         tabIndex={0}
@@ -69,27 +69,31 @@ export default function FlashcardComponent({ card, onEnhance }: FlashcardCompone
       >
         {/* Front Face */}
         <Face isFront>
-          {card.imageUrl && (
-             <div className="relative h-24 w-full mb-4">
-                <Image src={card.imageUrl} alt={card.term} layout="fill" objectFit="contain" />
-              </div>
-          )}
-          <h2 className="text-3xl font-bold text-center">{card.term}</h2>
-          <div className="absolute bottom-2 right-2 flex items-center gap-2">
-             <FlipVertical className="h-4 w-4 text-muted-foreground" />
-             <span className="text-xs text-muted-foreground">Click to flip</span>
+          <div className="w-full h-full flex flex-col items-center justify-center text-center overflow-y-auto p-8">
+            {card.imageUrl && (
+              <div className="relative h-32 w-full mb-4 shrink-0">
+                  <Image src={card.imageUrl} alt={card.term} fill className="object-contain" />
+                </div>
+            )}
+            <h2 className="text-2xl md:text-3xl font-bold break-words">{card.term}</h2>
+          </div>
+          <div className="absolute bottom-4 inset-x-0 flex items-center justify-center gap-2">
+             <FlipVertical className="h-4 w-4 text-muted-foreground/70" />
+             <span className="text-xs text-muted-foreground/70">Click to flip</span>
           </div>
         </Face>
 
         {/* Back Face */}
         <Face isFront={false}>
-          <p className="text-xl text-center">{card.definition}</p>
+          <div className="w-full h-full flex flex-col items-center justify-center text-center overflow-y-auto p-8">
+            <p className="text-lg md:text-xl break-words">{card.definition}</p>
+          </div>
           <Button
             variant="ghost"
             size="sm"
             onClick={handleEnhanceClick}
             disabled={isEnhancing}
-            className="absolute bottom-2 left-2"
+            className="absolute bottom-4 left-4"
           >
             {isEnhancing ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -98,9 +102,9 @@ export default function FlashcardComponent({ card, onEnhance }: FlashcardCompone
             )}
             Enhance with AI
           </Button>
-           <div className="absolute bottom-2 right-2 flex items-center gap-2">
-             <FlipVertical className="h-4 w-4 text-muted-foreground" />
-             <span className="text-xs text-muted-foreground">Click to flip</span>
+           <div className="absolute bottom-4 inset-x-0 flex items-center justify-center gap-2">
+             <FlipVertical className="h-4 w-4 text-muted-foreground/70" />
+             <span className="text-xs text-muted-foreground/70">Click to flip</span>
           </div>
         </Face>
       </div>
