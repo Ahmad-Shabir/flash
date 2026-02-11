@@ -42,3 +42,19 @@ export const deleteDeck = (id: string): void => {
   localStorage.setItem(DECKS_STORAGE_KEY, JSON.stringify(decks));
   window.dispatchEvent(new Event(STORAGE_UPDATE_EVENT));
 };
+
+export const renameCategory = (oldCategory: string, newCategory: string): void => {
+  const finalNewCategory = newCategory.trim() || 'Uncategorized';
+  if (oldCategory === finalNewCategory) return;
+
+  const decks = getDecksFromStorage();
+  const updatedDecks = decks.map((deck) => {
+    if ((deck.category || 'Uncategorized') === oldCategory) {
+      return { ...deck, category: finalNewCategory };
+    }
+    return deck;
+  });
+
+  localStorage.setItem(DECKS_STORAGE_KEY, JSON.stringify(updatedDecks));
+  window.dispatchEvent(new Event(STORAGE_UPDATE_EVENT));
+};

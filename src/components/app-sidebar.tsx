@@ -16,8 +16,8 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import Logo from '@/components/logo';
-import { PlusCircle, BookCopy, Trash2 } from 'lucide-react';
-import { getAllDecks, deleteDeck, STORAGE_UPDATE_EVENT } from '@/lib/decks';
+import { PlusCircle, BookCopy, Trash2, Pencil } from 'lucide-react';
+import { getAllDecks, deleteDeck, renameCategory, STORAGE_UPDATE_EVENT } from '@/lib/decks';
 import type { Deck } from '@/lib/types';
 import {
   AlertDialog,
@@ -29,11 +29,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { Input } from '@/components/ui/input';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 export default function AppSidebar() {
   const [decks, setDecks] = useState<Deck[]>([]);
   const [deckToDelete, setDeckToDelete] = useState<Deck | null>(null);
+  const [categoryToRename, setCategoryToRename] = useState<string | null>(null);
+  const [newCategoryName, setNewCategoryName] = useState('');
   const pathname = usePathname();
   const router = useRouter();
 
@@ -67,6 +70,22 @@ export default function AppSidebar() {
     setDeckToDelete(null);
   };
 
+  const handleRenameCategoryClick = (e: React.MouseEvent, category: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setCategoryToRename(category);
+    setNewCategoryName(category === 'Uncategorized' ? '' : category);
+  };
+
+  const handleConfirmRename = () => {
+    if (!categoryToRename) return;
+
+    renameCategory(categoryToRename, newCategoryName);
+    setCategoryToRename(null);
+    setNewCategoryName('');
+  };
+
+
   const decksByCategory = decks.reduce((acc, deck) => {
     const category = deck.category || 'Uncategorized';
     if (!acc[category]) {
@@ -79,70 +98,81 @@ export default function AppSidebar() {
   const sortedCategories = Object.keys(decksByCategory).sort();
 
   return (
-    <Sidebar className="border-r">
-      <SidebarHeader>
-        <div className="flex items-center gap-2">
-          <Logo />
-          <SidebarTrigger className="ml-auto" />
-        </div>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <Button variant="default" className="w-full justify-start" asChild>
-              <Link href="/">
-                <PlusCircle className="mr-2 h-4 w-4" />
-                New Deck
-              </Link>
-            </Button>
-          </SidebarMenuItem>
-        </SidebarMenu>
-        <Separator className="my-4" />
+    <>
+      <Sidebar className="border-r">
+        <SidebarHeader>
+          <div className="flex items-center gap-2">
+            <Logo />
+            <SidebarTrigger className="ml-auto" />
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <Button variant="default" className="w-full justify-start" asChild>
+                <Link href="/">
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  New Deck
+                </Link>
+              </Button>
+            </SidebarMenuItem>
+          </SidebarMenu>
+          <Separator className="my-4" />
 
-        {decks.length > 0 ? (
-            <Accordion type="multiple" defaultValue={sortedCategories} className="w-full px-2">
-                {sortedCategories.map((category) => (
-                    <AccordionItem value={category} key={category} className="border-none">
-                        <AccordionTrigger className="px-2 py-2 text-sm font-semibold text-muted-foreground hover:no-underline rounded-md hover:bg-accent/50">
-                            <span className="truncate">{category}</span>
-                        </AccordionTrigger>
-                        <AccordionContent className="pl-2 pt-1">
-                            <SidebarMenu>
-                                {decksByCategory[category].map((deck) => (
-                                    <SidebarMenuItem key={deck.id}>
-                                        <Link href={`/decks/${deck.id}`} className="relative group flex w-full">
-                                            <SidebarMenuButton
-                                                isActive={pathname === `/decks/${deck.id}`}
-                                                className="w-full justify-start pr-8"
-                                            >
-                                                <BookCopy className="mr-2 h-4 w-4" />
-                                                <span className="truncate">{deck.name}</span>
-                                            </SidebarMenuButton>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
-                                                onClick={(e) => handleDeleteClick(e, deck)}
-                                            >
-                                                <Trash2 className="h-4 w-4 text-destructive" />
-                                            </Button>
-                                        </Link>
-                                    </SidebarMenuItem>
-                                ))}
-                            </SidebarMenu>
-                        </AccordionContent>
-                    </AccordionItem>
-                ))}
-            </Accordion>
-        ) : (
-            <div className="px-4 text-sm text-muted-foreground">
-                No decks saved yet.
-            </div>
-        )}
-      </SidebarContent>
-      <SidebarFooter>
-        {/* Can be used for settings or user profile later */}
-      </SidebarFooter>
+          {decks.length > 0 ? (
+              <Accordion type="multiple" defaultValue={sortedCategories} className="w-full px-2">
+                  {sortedCategories.map((category) => (
+                      <AccordionItem value={category} key={category} className="border-none">
+                          <AccordionTrigger className="group relative w-full px-2 py-2 text-left text-sm font-semibold text-muted-foreground hover:no-underline rounded-md hover:bg-accent/50">
+                              <span className="truncate pr-8">{category}</span>
+                              <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="absolute right-8 top-1/2 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
+                                  onClick={(e) => handleRenameCategoryClick(e, category)}
+                                  aria-label={`Rename category ${category}`}
+                              >
+                                  <Pencil className="h-4 w-4" />
+                              </Button>
+                          </AccordionTrigger>
+                          <AccordionContent className="pl-2 pt-1">
+                              <SidebarMenu>
+                                  {decksByCategory[category].map((deck) => (
+                                      <SidebarMenuItem key={deck.id}>
+                                          <Link href={`/decks/${deck.id}`} className="relative group flex w-full">
+                                              <SidebarMenuButton
+                                                  isActive={pathname === `/decks/${deck.id}`}
+                                                  className="w-full justify-start pr-8"
+                                              >
+                                                  <BookCopy className="mr-2 h-4 w-4" />
+                                                  <span className="truncate">{deck.name}</span>
+                                              </SidebarMenuButton>
+                                              <Button
+                                                  variant="ghost"
+                                                  size="icon"
+                                                  className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
+                                                  onClick={(e) => handleDeleteClick(e, deck)}
+                                              >
+                                                  <Trash2 className="h-4 w-4 text-destructive" />
+                                              </Button>
+                                          </Link>
+                                      </SidebarMenuItem>
+                                  ))}
+                              </SidebarMenu>
+                          </AccordionContent>
+                      </AccordionItem>
+                  ))}
+              </Accordion>
+          ) : (
+              <div className="px-4 text-sm text-muted-foreground">
+                  No decks saved yet.
+              </div>
+          )}
+        </SidebarContent>
+        <SidebarFooter>
+          {/* Can be used for settings or user profile later */}
+        </SidebarFooter>
+      </Sidebar>
 
       <AlertDialog open={!!deckToDelete} onOpenChange={(isOpen) => !isOpen && setDeckToDelete(null)}>
         <AlertDialogContent>
@@ -160,6 +190,34 @@ export default function AppSidebar() {
             </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Sidebar>
+
+      <AlertDialog open={!!categoryToRename} onOpenChange={(isOpen) => !isOpen && setCategoryToRename(null)}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Rename Category</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Enter a new name for the category "{categoryToRename}". Leaving it blank will move decks to "Uncategorized".
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <Input
+                value={newCategoryName}
+                onChange={(e) => setNewCategoryName(e.target.value)}
+                placeholder="New category name"
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleConfirmRename();
+                    }
+                }}
+            />
+            <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleConfirmRename}>
+                    Rename
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
