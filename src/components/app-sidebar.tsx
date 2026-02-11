@@ -17,7 +17,7 @@ import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import Logo from '@/components/logo';
 import { PlusCircle, BookCopy, Trash2, Pencil } from 'lucide-react';
-import { getAllDecks, deleteDeck, renameCategory, STORAGE_UPDATE_EVENT } from '@/lib/decks';
+import { getAllDecks, deleteDeck, renameCategory, STORAGE_UPDATE_EVENT, saveDeck } from '@/lib/decks';
 import type { Deck } from '@/lib/types';
 import {
   AlertDialog,
@@ -30,6 +30,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 export default function AppSidebar() {
@@ -37,6 +38,9 @@ export default function AppSidebar() {
   const [deckToDelete, setDeckToDelete] = useState<Deck | null>(null);
   const [categoryToRename, setCategoryToRename] = useState<string | null>(null);
   const [newCategoryName, setNewCategoryName] = useState('');
+  const [deckToEdit, setDeckToEdit] = useState<Deck | null>(null);
+  const [editedDeckName, setEditedDeckName] = useState('');
+  const [editedDeckCategory, setEditedDeckCategory] = useState('');
   const pathname = usePathname();
   const router = useRouter();
 
@@ -85,6 +89,25 @@ export default function AppSidebar() {
     setNewCategoryName('');
   };
 
+  const handleEditClick = (e: React.MouseEvent, deck: Deck) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDeckToEdit(deck);
+    setEditedDeckName(deck.name);
+    setEditedDeckCategory(deck.category || '');
+  };
+
+  const handleConfirmEdit = () => {
+    if (!deckToEdit || !editedDeckName.trim()) return;
+
+    saveDeck({
+      ...deckToEdit,
+      name: editedDeckName.trim(),
+      category: editedDeckCategory.trim() || 'Uncategorized',
+    });
+
+    setDeckToEdit(null);
+  };
 
   const decksByCategory = decks.reduce((acc, deck) => {
     const category = deck.category || 'Uncategorized';
@@ -143,7 +166,7 @@ export default function AppSidebar() {
                                           <Link href={`/decks/${deck.id}`} className="relative group flex w-full">
                                               <SidebarMenuButton
                                                   isActive={pathname === `/decks/${deck.id}`}
-                                                  className="w-full justify-start pr-8"
+                                                  className="w-full justify-start pr-16"
                                               >
                                                   <BookCopy className="mr-2 h-4 w-4" />
                                                   <span className="truncate">{deck.name}</span>
@@ -151,8 +174,18 @@ export default function AppSidebar() {
                                               <Button
                                                   variant="ghost"
                                                   size="icon"
+                                                  className="absolute right-8 top-1/2 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
+                                                  onClick={(e) => handleEditClick(e, deck)}
+                                                  aria-label={`Edit deck ${deck.name}`}
+                                              >
+                                                  <Pencil className="h-4 w-4" />
+                                              </Button>
+                                              <Button
+                                                  variant="ghost"
+                                                  size="icon"
                                                   className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
                                                   onClick={(e) => handleDeleteClick(e, deck)}
+                                                  aria-label={`Delete deck ${deck.name}`}
                                               >
                                                   <Trash2 className="h-4 w-4 text-destructive" />
                                               </Button>
@@ -174,6 +207,49 @@ export default function AppSidebar() {
           {/* Can be used for settings or user profile later */}
         </SidebarFooter>
       </Sidebar>
+
+      <AlertDialog open={!!deckToEdit} onOpenChange={(isOpen) => !isOpen && setDeckToEdit(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Edit Deck</AlertDialogTitle>
+            <AlertDialogDescription>
+              Update the name and category for "{deckToEdit?.name}".
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label htmlFor="deck-name-edit">Deck Name</Label>
+              <Input
+                id="deck-name-edit"
+                value={editedDeckName}
+                onChange={(e) => setEditedDeckName(e.target.value)}
+                placeholder="e.g., Spanish Vocabulary"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="deck-category-edit">Category</Label>
+              <Input
+                id="deck-category-edit"
+                value={editedDeckCategory}
+                onChange={(e) => setEditedDeckCategory(e.target.value)}
+                placeholder="e.g., Languages (or blank for Uncategorized)"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleConfirmEdit();
+                  }
+                }}
+              />
+            </div>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmEdit} disabled={!editedDeckName.trim()}>
+              Save
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={!!deckToDelete} onOpenChange={(isOpen) => !isOpen && setDeckToDelete(null)}>
         <AlertDialogContent>
