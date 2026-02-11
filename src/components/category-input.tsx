@@ -56,6 +56,9 @@ export function CategoryInput({ value, onChange, placeholder, className }: Categ
       <PopoverContent 
         className="w-[--radix-popover-trigger-width] p-0" 
         onOpenAutoFocus={(e) => e.preventDefault()}
+        onMouseDown={(e) => {
+          e.preventDefault();
+        }}
       >
         <Command>
           <CommandList>
