@@ -41,15 +41,24 @@ export function CategoryInput({ value, onChange, placeholder, className }: Categ
           ref={inputRef}
           type="text"
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => {
+            onChange(e.target.value);
+            if (!open) {
+              setOpen(true);
+            }
+          }}
           onFocus={() => setOpen(true)}
-          onBlur={() => setTimeout(() => setOpen(false), 150)} // Delay to allow click on popover
+          onBlur={() => setOpen(false)}
           placeholder={placeholder}
           className={className}
           autoComplete="off"
         />
       </PopoverAnchor>
-      <PopoverContent className="w-[--radix-popover-trigger-width] p-0" onOpenAutoFocus={(e) => e.preventDefault()}>
+      <PopoverContent 
+        className="w-[--radix-popover-trigger-width] p-0" 
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        onMouseDown={(e) => e.preventDefault()}
+      >
         <Command>
           <CommandList>
             <CommandEmpty>No matching categories.</CommandEmpty>
