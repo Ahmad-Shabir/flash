@@ -9,4 +9,5 @@ export interface Deck {
   id: string;
   name: string;
   cards: Flashcard[];
+  category?: string;
 }

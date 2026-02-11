@@ -18,6 +18,7 @@ const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-image');
 export default function Home() {
   const [cards, setCards] = useState<Flashcard[]>([]);
   const [deckName, setDeckName] = useState('');
+  const [deckCategory, setDeckCategory] = useState('');
   const [fileName, setFileName] = useState('');
   const router = useRouter();
   const { toast } = useToast();
@@ -88,6 +89,7 @@ export default function Home() {
       id: `${Date.now()}`,
       name: deckName,
       cards: cards,
+      category: deckCategory.trim() || 'Uncategorized',
     };
 
     saveDeck(newDeck);
@@ -150,6 +152,18 @@ export default function Home() {
                 value={deckName}
                 onChange={(e) => setDeckName(e.target.value)}
                 placeholder="e.g., Spanish Vocabulary"
+                className="text-lg"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="deck-category" className="text-lg">Category (Optional)</Label>
+              <Input
+                id="deck-category"
+                type="text"
+                value={deckCategory}
+                onChange={(e) => setDeckCategory(e.target.value)}
+                placeholder="e.g., Languages"
                 className="text-lg"
               />
             </div>
