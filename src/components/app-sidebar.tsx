@@ -32,6 +32,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { useToast } from '@/hooks/use-toast';
+import { CategoryInput } from './category-input';
 
 export default function AppSidebar() {
   const [decks, setDecks] = useState<Deck[]>([]);
@@ -43,6 +45,7 @@ export default function AppSidebar() {
   const [editedDeckCategory, setEditedDeckCategory] = useState('');
   const pathname = usePathname();
   const router = useRouter();
+  const { toast } = useToast();
 
   const loadDecks = () => {
     const savedDecks = getAllDecks();
@@ -84,7 +87,21 @@ export default function AppSidebar() {
   const handleConfirmRename = () => {
     if (!categoryToRename) return;
 
-    renameCategory(categoryToRename, newCategoryName);
+    const allDecks = getAllDecks();
+    const existingCategories = [...new Set(allDecks.map(d => d.category || 'Uncategorized'))];
+    
+    const finalNewName = newCategoryName.trim() || 'Uncategorized';
+
+    if (existingCategories.some(c => c.toLowerCase() === finalNewName.toLowerCase() && c.toLowerCase() !== categoryToRename.toLowerCase())) {
+        toast({
+            variant: 'destructive',
+            title: 'Category already exists',
+            description: `A category named "${finalNewName}" already exists. Please choose a different name.`,
+        });
+        return;
+    }
+
+    renameCategory(categoryToRename, finalNewName);
     setCategoryToRename(null);
     setNewCategoryName('');
   };
@@ -224,21 +241,20 @@ export default function AppSidebar() {
                 value={editedDeckName}
                 onChange={(e) => setEditedDeckName(e.target.value)}
                 placeholder="e.g., Spanish Vocabulary"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="deck-category-edit">Category</Label>
-              <Input
-                id="deck-category-edit"
-                value={editedDeckCategory}
-                onChange={(e) => setEditedDeckCategory(e.target.value)}
-                placeholder="e.g., Languages (or blank for Uncategorized)"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
                     handleConfirmEdit();
                   }
                 }}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="deck-category-edit">Category</Label>
+              <CategoryInput
+                value={editedDeckCategory}
+                onChange={setEditedDeckCategory}
+                placeholder="e.g., Languages (or blank for Uncategorized)"
               />
             </div>
           </div>

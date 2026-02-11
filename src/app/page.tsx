@@ -12,6 +12,7 @@ import { saveDeck } from '@/lib/decks';
 import { Upload, BookCopy, Save } from 'lucide-react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { CategoryInput } from '@/components/category-input';
 
 const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-image');
 
@@ -158,11 +159,9 @@ export default function Home() {
             
             <div className="space-y-2">
               <Label htmlFor="deck-category" className="text-lg">Category (Optional)</Label>
-              <Input
-                id="deck-category"
-                type="text"
+              <CategoryInput
                 value={deckCategory}
-                onChange={(e) => setDeckCategory(e.target.value)}
+                onChange={setDeckCategory}
                 placeholder="e.g., Languages"
                 className="text-lg"
               />
