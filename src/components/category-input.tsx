@@ -19,7 +19,7 @@ export function CategoryInput({ value, onChange, placeholder, className }: Categ
 
   const updateCategories = () => {
     const decks = getAllDecks();
-    const existingCategories = [...new Set(decks.map((deck) => deck.category).filter(Boolean).filter(c => c !== 'Uncategorized'))];
+    const existingCategories = [...new Set(decks.map((deck) => deck.category).filter((c): c is string => !!c).filter(c => c !== 'Uncategorized'))];
     setCategories(existingCategories);
   };
   
