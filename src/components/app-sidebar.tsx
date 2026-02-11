@@ -28,12 +28,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 export default function AppSidebar() {
   const [decks, setDecks] = useState<Deck[]>([]);
+  const [deckToDelete, setDeckToDelete] = useState<Deck | null>(null);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -50,13 +50,21 @@ export default function AppSidebar() {
     };
   }, []);
 
-  const handleDelete = (e: React.MouseEvent, deckId: string) => {
+  const handleDeleteClick = (e: React.MouseEvent, deck: Deck) => {
     e.preventDefault();
     e.stopPropagation();
-    deleteDeck(deckId);
-    if(pathname === `/decks/${deckId}`){
-        router.push('/');
+    setDeckToDelete(deck);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!deckToDelete) return;
+
+    deleteDeck(deckToDelete.id);
+
+    if (pathname === `/decks/${deckToDelete.id}`) {
+      router.push('/');
     }
+    setDeckToDelete(null);
   };
 
   const decksByCategory = decks.reduce((acc, deck) => {
@@ -110,32 +118,14 @@ export default function AppSidebar() {
                                                 <BookCopy className="mr-2 h-4 w-4" />
                                                 <span className="truncate">{deck.name}</span>
                                             </SidebarMenuButton>
-                                            <AlertDialog>
-                                                <AlertDialogTrigger asChild>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
-                                                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-                                                    >
-                                                        <Trash2 className="h-4 w-4 text-destructive" />
-                                                    </Button>
-                                                </AlertDialogTrigger>
-                                                <AlertDialogContent>
-                                                    <AlertDialogHeader>
-                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                        <AlertDialogDescription>
-                                                            This will permanently delete the deck "{deck.name}". This action cannot be undone.
-                                                        </AlertDialogDescription>
-                                                    </AlertDialogHeader>
-                                                    <AlertDialogFooter>
-                                                        <AlertDialogCancel onClick={(e) => {e.stopPropagation()}}>Cancel</AlertDialogCancel>
-                                                        <AlertDialogAction onClick={(e) => handleDelete(e, deck.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                                                            Delete
-                                                        </AlertDialogAction>
-                                                    </AlertDialogFooter>
-                                                </AlertDialogContent>
-                                            </AlertDialog>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
+                                                onClick={(e) => handleDeleteClick(e, deck)}
+                                            >
+                                                <Trash2 className="h-4 w-4 text-destructive" />
+                                            </Button>
                                         </Link>
                                     </SidebarMenuItem>
                                 ))}
@@ -153,6 +143,23 @@ export default function AppSidebar() {
       <SidebarFooter>
         {/* Can be used for settings or user profile later */}
       </SidebarFooter>
+
+      <AlertDialog open={!!deckToDelete} onOpenChange={(isOpen) => !isOpen && setDeckToDelete(null)}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    This will permanently delete the deck "{deckToDelete?.name}". This action cannot be undone.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                    Delete
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Sidebar>
   );
 }
