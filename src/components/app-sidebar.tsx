@@ -126,13 +126,14 @@ export default function AppSidebar() {
                           <AccordionTrigger className="group relative w-full px-2 py-2 text-left text-sm font-semibold text-muted-foreground hover:no-underline rounded-md hover:bg-accent/50">
                               <span className="truncate pr-8">{category}</span>
                               <Button
+                                  asChild
                                   variant="ghost"
                                   size="icon"
                                   className="absolute right-8 top-1/2 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
                                   onClick={(e) => handleRenameCategoryClick(e, category)}
                                   aria-label={`Rename category ${category}`}
                               >
-                                  <Pencil className="h-4 w-4" />
+                                  <span><Pencil className="h-4 w-4" /></span>
                               </Button>
                           </AccordionTrigger>
                           <AccordionContent className="pl-2 pt-1">
