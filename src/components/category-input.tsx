@@ -16,7 +16,6 @@ interface CategoryInputProps {
 export function CategoryInput({ value, onChange, placeholder, className }: CategoryInputProps) {
   const [open, setOpen] = React.useState(false);
   const [categories, setCategories] = React.useState<string[]>([]);
-  const inputRef = React.useRef<HTMLInputElement>(null);
 
   const updateCategories = () => {
     const decks = getAllDecks();
@@ -38,7 +37,6 @@ export function CategoryInput({ value, onChange, placeholder, className }: Categ
     <Popover open={open && filteredCategories.length > 0} onOpenChange={setOpen}>
       <PopoverAnchor asChild>
         <Input
-          ref={inputRef}
           type="text"
           value={value}
           onChange={(e) => {
@@ -56,11 +54,12 @@ export function CategoryInput({ value, onChange, placeholder, className }: Categ
       <PopoverContent 
         className="w-[--radix-popover-trigger-width] p-0" 
         onOpenAutoFocus={(e) => e.preventDefault()}
-        onMouseDown={(e) => {
-          e.preventDefault();
-        }}
       >
-        <Command>
+        <Command onMouseDown={(e) => {
+          // This prevents the input from losing focus when the user clicks on a command item.
+          // It's the key to making the dropdown selectable with a mouse.
+          e.preventDefault();
+        }}>
           <CommandList>
             <CommandEmpty>No matching categories.</CommandEmpty>
             <CommandGroup>
@@ -70,7 +69,6 @@ export function CategoryInput({ value, onChange, placeholder, className }: Categ
                   value={category}
                   onSelect={(currentValue) => {
                     onChange(currentValue);
-                    inputRef.current?.focus();
                     setOpen(false);
                   }}
                 >
